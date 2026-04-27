@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edge Control Hub</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background: #1e1e1e;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .control-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .light-card {
+            padding: 20px;
+            background: #2a2a2a;
+            border-radius: 15px;
+            width: 120px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn-off { background-color: #444; color: #bbb; }
+        .btn-on { background-color: #00ff88; color: #000; box-shadow: 0 0 15px #00ff88; }
+        
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            background-color: #555;
+            border-radius: 50%;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .active-dot { background-color: #00ff88; box-shadow: 0 0 10px #00ff88; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Smart Edge Controller</h2>
+    <div class="control-group">
+        <div class="light-card">
+            <div id="dot1" class="status-dot"></div>
+            <div>Light 1</div>
+            <button id="btn1" class="btn-off" onclick="toggleLight(1)">OFF</button>
+        </div>
+        <div class="light-card">
+            <div id="dot2" class="status-dot"></div>
+            <div>Light 2</div>
+            <button id="btn2" class="btn-off" onclick="toggleLight(2)">OFF</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let states = { 1: false, 2: false };
+
+    function toggleLight(id) {
+        states[id] = !states[id];
+        const btn = document.getElementById(`btn${id}`);
+        const dot = document.getElementById(`dot${id}`);
+
+        if (states[id]) {
+            btn.innerText = "ON";
+            btn.className = "btn-on";
+            dot.className = "status-dot active-dot";
+            sendCommand(id, 1);
+        } else {
+            btn.innerText = "OFF";
+            btn.className = "btn-off";
+            dot.className = "status-dot";
+            sendCommand(id, 0);
+        }
+    }
+
+/**
+ * Sends a JSON command to the ESP32 server.
+ * @param {number} id - The ID of the light.
+ * @param {string} action - The action, either "ON" or "OFF".
+ */
+async function sendCommand(id, action) {
+    const url = 'http://192.168.4.1/update_light'; // Replace with your ESP32 IP
+    const payload = {
+        switch_id: id,
+        light_state: action
+    };
+
+    // try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+    // } catch (error) {
+    //     console.error('Failed to communicate with Edge node:', error);
+    //     // Add UI logic here to notify the user if the connection fails
+    // }
+}
+
+</script>
+
+</body>
+</html>
