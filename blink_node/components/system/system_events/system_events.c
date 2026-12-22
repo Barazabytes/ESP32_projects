@@ -5,8 +5,8 @@
 #include "led_service.h"
 #include <stdint.h>
 
-system_states_t system_state;
-static system_events_t system_event;
+extern system_states_t system_state;
+system_events_t system_event;
 
 system_events_t system_events_handler() {
     if(system_state == SYSTEM_STATE_BLINK_SLOW) {
