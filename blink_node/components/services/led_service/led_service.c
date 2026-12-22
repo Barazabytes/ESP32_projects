@@ -4,7 +4,7 @@
 #include "esp_log.h"
 
 static const char *TAG = "LED_SERVICE";
-extern led_driver_t led_service;
+led_driver_t led_service;
 
 void led_service_init() {
     led_service.LED_PIN = c_LED_PIN;

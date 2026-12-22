@@ -3,7 +3,7 @@
 
 system_states_t system_state = SYSTEM_STATE_BLINK_SLOW;
 
-void system_controller_post(system_events_t event) {
+void system_controller(system_events_t event) {
     switch (event) {
         case SYSTEM_EVENT_TIME_TO_FAST_BLINK:
             system_state = SYSTEM_STATE_BLINK_FAST;
