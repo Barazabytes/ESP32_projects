@@ -1,0 +1,21 @@
+#include "button_driver.h"
+#include "driver/gpio.h"
+#include "esp_err.h"
+
+esp_err_t button_driver_init(button_driver_t *button_driver) {
+    gpio_config_t io_conf = {
+        .pin_bit_mask = 1ULL << button_driver->BUTTON_PIN,
+        .mode = GPIO_MODE_INPUT,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE
+    };
+    esp_err_t check = gpio_config(&io_conf);
+
+    return check;
+}
+
+bool is_button_pressed(button_driver_t *button_driver) {
+    if(gpio_get_level(button_driver->BUTTON_PIN) == 0) return true;
+    else return false;
+}
