@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 #include "esp_err.h"
+#include <stdbool.h>
 
 typedef struct {
     uint8_t BUTTON_PIN;

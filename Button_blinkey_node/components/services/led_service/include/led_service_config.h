@@ -1,3 +1,3 @@
 #pragma once
 
-#define c_LED_PIN 4
+#define c_LED_PIN 2
