@@ -2,7 +2,9 @@
 
 typedef enum {
     SYSTEM_EVENT_BUTTON_CLICKED,
-    SYSTEM_EVENT_BUTTON_HELD
-} system_events_t;
+    SYSTEM_EVENT_BUTTON_HELD,
 
-system_events_t system_events_handler();
+    SYSTEM_EVENT_CLICKED_TO_SLOW,
+    SYSTEM_EVENT_HELD_TO_FAST,
+    SYSTEM_EVENT_HELD_TO_IDLE
+} system_events_t;

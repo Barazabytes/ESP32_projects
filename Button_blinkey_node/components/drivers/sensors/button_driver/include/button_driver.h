@@ -9,4 +9,4 @@ typedef struct {
 } button_driver_t;
 
 esp_err_t button_driver_init(button_driver_t *button_driver);
-bool is_button_pressed(button_driver_t *button_driver);
+bool is_button_pressed      (button_driver_t *button_driver);

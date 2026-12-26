@@ -1,4 +1,9 @@
 #pragma once
 #include "system_events.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
 
-void system_controller(system_events_t event);
+#include "esp_err.h"
+
+esp_err_t system_controller();
+void system_controller_task(void *args);

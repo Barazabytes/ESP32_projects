@@ -3,6 +3,7 @@
 #include "esp_err.h"
 
 esp_err_t button_driver_init(button_driver_t *button_driver) {
+    if(button_driver == NULL) return ESP_ERR_INVALID_ARG;
     gpio_config_t io_conf = {
         .pin_bit_mask = 1ULL << button_driver->BUTTON_PIN,
         .mode = GPIO_MODE_INPUT,
@@ -16,6 +17,7 @@ esp_err_t button_driver_init(button_driver_t *button_driver) {
 }
 
 bool is_button_pressed(button_driver_t *button_driver) {
+    if(button_driver == NULL) return ESP_ERR_INVALID_ARG;
     if(gpio_get_level(button_driver->BUTTON_PIN) == 0) return true;
     else return false;
 }
