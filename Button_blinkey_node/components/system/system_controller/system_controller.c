@@ -7,7 +7,7 @@
 static const char *TAG = "SYSTEM_CONTROLLER";
 
 // Queue handles for communication between tasks
-static QueueHandle_t button_event_to_led_queue;
+static QueueHandle_t button_event_to_led_queue_copy;
 static QueueHandle_t button_event_queue_copy;
 
 
@@ -18,12 +18,12 @@ system_events_t button_event;
 
 // Local function to send events to the LED service queue
 static void send_event_to_led_service(system_events_t event) {
-    if(button_event_to_led_queue == NULL) {
+    if(button_event_to_led_queue_copy == NULL) {
         ESP_LOGE(TAG, "Button event to LED queue is not initialized");
         return;
     }
 
-    if(xQueueSend(button_event_to_led_queue, &event, portMAX_DELAY) != pdTRUE) {
+    if(xQueueSend(button_event_to_led_queue_copy, &event, portMAX_DELAY) != pdTRUE) {
         ESP_LOGE(TAG, "Failed to send event to LED service queue");
         return;
     } else {
@@ -71,19 +71,17 @@ void system_controller_task(void *args) {
 
 
 // System controller initialization function that sets up the button event queue and creates the system controller task
-esp_err_t system_controller_init(QueueHandle_t button_event_queue) {
+esp_err_t system_controller_init(QueueHandle_t button_event_queue, QueueHandle_t button_event_to_led_queue) {
     if(!button_event_queue) {
         ESP_LOGE(TAG, "Button event queue is not initialized");
         return ESP_ERR_INVALID_ARG;
+    } else if(!button_event_to_led_queue) {
+        ESP_LOGE(TAG, "Button event to LED queue is not initialized");
+        return ESP_ERR_INVALID_ARG;
     }
+
     button_event_queue_copy = button_event_queue;
-
-    button_event_to_led_queue = xQueueCreate(8, sizeof(system_events_t));
-    if(!button_event_to_led_queue) {
-        ESP_LOGE(TAG, "Failed to create button event to LED queue");
-        return ESP_ERR_NO_MEM;
-    }
-
+    button_event_to_led_queue_copy = button_event_to_led_queue;
 
     if(xTaskCreate(system_controller_task, "System Controller Task", CONTROLLER_TASK_STACK, NULL, 5, NULL) != pdTRUE)
         return ESP_ERR_NO_MEM;

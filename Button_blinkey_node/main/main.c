@@ -16,6 +16,6 @@ void app_main(void) {
     button_event_queue = xQueueCreate(10, sizeof(system_events_t));
 
     ESP_ERROR_CHECK(button_service_init(button_event_queue));
-    ESP_ERROR_CHECK(system_controller_init(button_event_queue));
+    ESP_ERROR_CHECK(system_controller_init(button_event_queue, button_event_to_led_queue));
     ESP_ERROR_CHECK(led_service_init(button_event_to_led_queue));
 }
