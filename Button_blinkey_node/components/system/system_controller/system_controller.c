@@ -21,39 +21,44 @@ static void send_event_to_led_service(system_events_t event) {
     if(xQueueSend(button_event_to_led_queue, &event, portMAX_DELAY) != pdTRUE) {
         ESP_LOGE(TAG, "Failed to send event to LED service queue");
         return;
+    } else {
+        ESP_LOGI(TAG, "Event sent to LED service queue: %d", event);
     }
 }
 
 void system_controller_task(void *args) {
+    
     while(1) {
-        if(xQueueReceive(button_event_queue, &button_event, portMAX_DELAY) != pdTRUE)
-            ESP_LOGE(TAG, "button_event_to_led_queue is not initialize");
-
-        switch (system_state) {
-            case SYSTEM_STATE_IDLE:
-                if(button_event == SYSTEM_EVENT_BUTTON_CLICKED) {
-                    send_event_to_led_service(SYSTEM_EVENT_CLICKED_TO_SLOW);
-                    system_state = SYSTEM_STATE_BLINK_SLOW;
-                }
-            break;
-            
-            case SYSTEM_STATE_BLINK_SLOW:
-                if(button_event == SYSTEM_EVENT_BUTTON_HELD) {
-                    send_event_to_led_service(SYSTEM_EVENT_HELD_TO_FAST);
-                    system_state = SYSTEM_STATE_BLINK_FAST;
-                }
-            break;
-            
-            case SYSTEM_STATE_BLINK_FAST:
-                if(button_event == SYSTEM_EVENT_BUTTON_HELD) {
-                    send_event_to_led_service(SYSTEM_EVENT_HELD_TO_IDLE);
-                    system_state = SYSTEM_STATE_IDLE;
-                } else if(button_event == SYSTEM_EVENT_BUTTON_CLICKED) {
-                    send_event_to_led_service(SYSTEM_EVENT_CLICKED_TO_SLOW);
-                    system_state = SYSTEM_STATE_BLINK_SLOW;
-                }
-            break;
+        
+        if(xQueueReceive(button_event_queue, &button_event, portMAX_DELAY) == pdTRUE) {
+            switch (system_state) {
+                case SYSTEM_STATE_IDLE:
+                    if(button_event == SYSTEM_EVENT_BUTTON_CLICKED) {
+                        send_event_to_led_service(SYSTEM_EVENT_CLICKED_TO_SLOW);
+                        system_state = SYSTEM_STATE_BLINK_SLOW;
+                    }
+                break;
+                
+                case SYSTEM_STATE_BLINK_SLOW:
+                    if(button_event == SYSTEM_EVENT_BUTTON_HELD) {
+                        send_event_to_led_service(SYSTEM_EVENT_HELD_TO_FAST);
+                        system_state = SYSTEM_STATE_BLINK_FAST;
+                    }
+                break;
+                
+                case SYSTEM_STATE_BLINK_FAST:
+                    if(button_event == SYSTEM_EVENT_BUTTON_HELD) {
+                        send_event_to_led_service(SYSTEM_EVENT_HELD_TO_IDLE);
+                        system_state = SYSTEM_STATE_IDLE;
+                    } else if(button_event == SYSTEM_EVENT_BUTTON_CLICKED) {
+                        send_event_to_led_service(SYSTEM_EVENT_CLICKED_TO_SLOW);
+                        system_state = SYSTEM_STATE_BLINK_SLOW;
+                    }
+                break;
+            }
         }
+        
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 

@@ -3,9 +3,10 @@
 #include <stdbool.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
+#include "esp_err.h"
 
-void button_service_init();
-bool button_service_is_pressed();
-bool button_service_is_held();
+esp_err_t button_service_init();
+esp_err_t button_service_is_pressed();
+esp_err_t button_service_is_held();
 
 void button_service_task(void *args);

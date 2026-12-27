@@ -13,7 +13,6 @@ esp_err_t led_driver_init(led_driver_t *led) {
     };
 
     esp_err_t check = gpio_config(&cfg);
-
     return check;
 }
 
