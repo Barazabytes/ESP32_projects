@@ -6,14 +6,25 @@
 #include "led_driver.h"
 #include "esp_log.h"
 
+
+// Global variables for LED service
 static const char *TAG = "LED_SERVICE";
 static led_driver_t led_service;
 
-extern QueueHandle_t button_event_to_led_queue;
 
-esp_err_t led_service_init() {
+// Queue handle for communication between Controller service and LED service
+static QueueHandle_t button_event_to_led_queue_copy;
+
+
+// Initialize the LED service, set up the LED driver, and create the LED blink task
+esp_err_t led_service_init(QueueHandle_t button_event_to_led_queue) {
+    if(!button_event_to_led_queue) {
+        ESP_LOGE(TAG, "Button event to LED queue is not initialized");
+        return ESP_ERR_NO_MEM;
+    }
+    button_event_to_led_queue_copy = button_event_to_led_queue;
+    
     led_service.LED_PIN = c_LED_PIN;
-
     esp_err_t check = led_driver_init(&led_service);
     if(check == ESP_OK) ESP_LOGI(TAG, "Led Driver and Services are up and running!");
     else {
@@ -29,6 +40,8 @@ esp_err_t led_service_init() {
     return ESP_OK;
 }
 
+
+// Turn on the LED using the LED driver and log the result
 esp_err_t led_service_on  () {
     esp_err_t check = led_on(&led_service);
     if(check == ESP_OK) ESP_LOGI(TAG, "Led On");
@@ -36,6 +49,8 @@ esp_err_t led_service_on  () {
     return check;
 }
 
+
+// Turn off the LED using the LED driver and log the result
 esp_err_t led_service_off () {
     esp_err_t check = led_off(&led_service);
     if(check == ESP_OK) ESP_LOGI(TAG, "Led Off");
@@ -43,13 +58,15 @@ esp_err_t led_service_off () {
     return check;
 }
 
+
+// LED blink task that manages the LED state based on events received from the Controller service
 void led_blink_task(void *args) {
     system_events_t event;
     TickType_t wait  = portMAX_DELAY;   /* idle: sleep until a command arrives */
     bool       level = false;
 
     while(1) {
-        if(xQueueReceive(button_event_to_led_queue, &event, wait) == pdTRUE) {
+        if(xQueueReceive(button_event_to_led_queue_copy, &event, wait) == pdTRUE) {
             /* A command arrived: change the mode. */
             switch(event) {
                 case SYSTEM_EVENT_CLICKED_TO_SLOW:
